@@ -1,3 +1,4 @@
+
 import {
     createContext,
     useContext,
@@ -23,39 +24,43 @@ const EquipoContext = createContext<EquipoContexto | undefined>(undefined);
 
 export function EquipoProvider({
     children,
-    }: {
+}: {
     children: ReactNode;
-    }) {
+}) {
     const [ids, dispatchIds] = useReducer(equipoReducer, []);
+
     const [heroesRegistrados, setHeroesRegistrados] = useState<
         Record<number, Heroe>
     >({});
 
     const dispatch = (accion: AccionContexto) => {
         switch (accion.type) {
-        case "RECLUTAR":
-            setHeroesRegistrados((actuales) => ({
-            ...actuales,
-            [accion.heroe.id]: accion.heroe,
-            }));
+            case "RECLUTAR":
+                setHeroesRegistrados((actuales) => ({
+                    ...actuales,
+                    [accion.heroe.id]: accion.heroe,
+                }));
 
-            dispatchIds({
-            tipo: "agregar",
-            id: accion.heroe.id,
-            });
-            break;
+                dispatchIds({
+                    tipo: "AGREGAR",
+                    id: accion.heroe.id,
+                });
+                break;
 
-        case "RETIRAR":
-            dispatchIds({
-            tipo: "retirar",
-            id: accion.id,
-            });
-            break;
+            case "RETIRAR":
+                dispatchIds({
+                    tipo: "RETIRAR",
+                    id: accion.id,
+                });
+                break;
 
-        case "VACIAR":
-            dispatchIds({ tipo: "vaciar" });
-            setHeroesRegistrados({});
-            break;
+            case "VACIAR":
+                dispatchIds({
+                    tipo: "VACIAR",
+                });
+
+                setHeroesRegistrados({});
+                break;
         }
     };
 
@@ -65,7 +70,7 @@ export function EquipoProvider({
 
     return (
         <EquipoContext.Provider value={{ equipo, dispatch }}>
-        {children}
+            {children}
         </EquipoContext.Provider>
     );
 }
@@ -75,7 +80,7 @@ export function useEquipo() {
 
     if (!contexto) {
         throw new Error(
-        "useEquipo debe utilizarse dentro de EquipoProvider"
+            "useEquipo debe utilizarse dentro de EquipoProvider"
         );
     }
 

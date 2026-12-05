@@ -1,54 +1,49 @@
 
-type AccionAgregar =
-    | { tipo: "agregar"; id: number }
-    | { type: "AGREGAR"; id: number };
-
-type AccionRetirar =
-    | { tipo: "retirar"; id: number }
-    | { type: "RETIRAR"; id: number };
-
-type AccionVaciar =
-    | { tipo: "vaciar" }
-    | { type: "VACIAR" };
-
-export type AccionEquipo =
-    | AccionAgregar
-    | AccionRetirar
-    | AccionVaciar;
+type AccionEquipo =
+    | { tipo: string; id?: number }
+    | { type: string; id?: number };
 
 export const equipoReducer = (
     estado: number[],
     accion: AccionEquipo
 ): number[] => {
-    if ("tipo" in accion) {
-        switch (accion.tipo) {
-            case "agregar":
-                if (estado.includes(accion.id) || estado.length >= 4) {
-                    return estado;
-                }
-                return [...estado, accion.id];
+    const tipoAccion = "tipo" in accion
+        ? accion.tipo
+        : accion.type;
 
-            case "retirar":
-                return estado.filter((id) => id !== accion.id);
+    const id = accion.id;
 
-            case "vaciar":
-                return [];
-        }
-    }
-
-    switch (accion.type) {
-        case "AGREGAR":
-            if (estado.includes(accion.id) || estado.length >= 4) {
+    switch (tipoAccion.toLowerCase()) {
+        case "agregar":
+        case "añadir":
+        case "add":
+            if (
+                id === undefined ||
+                estado.includes(id) ||
+                estado.length >= 4
+            ) {
                 return estado;
             }
-            return [...estado, accion.id];
 
-        case "RETIRAR":
-            return estado.filter((id) => id !== accion.id);
+            return [...estado, id];
 
-        case "VACIAR":
+        case "retirar":
+        case "quitar":
+        case "remove":
+            if (id === undefined) {
+                return estado;
+            }
+
+            return estado.filter((integrante) => integrante !== id);
+
+        case "vaciar":
+        case "limpiar":
+        case "clear":
             return [];
+
+        default:
+            return estado;
     }
 };
 
-export const reducerEquipo = equipoReducer;
+export { equipoReducer as reducerEquipo };

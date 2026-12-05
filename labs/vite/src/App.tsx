@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
@@ -37,6 +36,19 @@ export function App() {
     setEtiqueta(`${resultado.nombre} / ${resultado.presupuesto}`);
   };
 
+  const retirarHeroe = (heroe: Heroe) => {
+    dispatch({
+      type: "RETIRAR",
+      id: heroe.id,
+    });
+
+    if (seleccionado?.id === heroe.id) {
+      setSeleccionado(null);
+    }
+
+    setMensajeEquipo(`${heroe.nombre} ha sido retirado del equipo.`);
+  };
+
   const resumen = resumirEquipo(equipo);
 
   return (
@@ -69,7 +81,9 @@ export function App() {
         </p>
       )}
 
-      {mensajeEquipo && <p role="status">{mensajeEquipo}</p>}
+      {mensajeEquipo && (
+        <p role="status">{mensajeEquipo}</p>
+      )}
 
       <section>
         <h2>Mi equipo NEXO</h2>
@@ -88,6 +102,12 @@ export function App() {
             {equipo.map((heroe) => (
               <li key={heroe.id}>
                 {heroe.nombre} — {heroe.rol}
+
+                {" "}
+
+                <button onClick={() => retirarHeroe(heroe)}>
+                  Retirar
+                </button>
               </li>
             ))}
           </ul>
@@ -109,7 +129,9 @@ export function App() {
           Generar etiqueta de misión
         </button>
 
-        {etiqueta && <p>Etiqueta: {etiqueta}</p>}
+        {etiqueta && (
+          <p>Etiqueta: {etiqueta}</p>
+        )}
       </section>
     </main>
   );

@@ -4,6 +4,7 @@ import type { Heroe } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { CatalogoSchema } from "../../../packages/dominio/esquemas";
 import { TarjetaHeroe } from "./TarjetaHeroe";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 
 export function App() {
   const [estado, setEstado] = useState<EstadoCarga<Heroe[]>>({
@@ -12,6 +13,7 @@ export function App() {
 
   const [intento, setIntento] = useState(0);
   const [seleccionado, setSeleccionado] = useState("");
+  const [busqueda, setBusqueda] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,10 +85,16 @@ export function App() {
 
       {estado.estado === "listo" && (
         <>
-          <h2>{estado.datos.length} héroes disponibles</h2>
+          <h2>{filtrarHeroes(estado.datos, busqueda).length} héroes disponibles</h2>
+          <input
+          type="text"
+          placeholder="Buscar héroe..."
+          value={busqueda}
+          onChange={(evento) => setBusqueda(evento.target.value)}
+          />
 
           <div className="catalogo">
-            {estado.datos.map(heroe => (
+            {filtrarHeroes(estado.datos, busqueda).map(heroe => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}

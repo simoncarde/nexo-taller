@@ -5,6 +5,7 @@ import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { CatalogoSchema } from "../../../packages/dominio/esquemas";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { resumirEquipo } from "../../../packages/dominio/resumir";
 
 export function App() {
   const [estado, setEstado] = useState<EstadoCarga<Heroe[]>>({
@@ -14,6 +15,7 @@ export function App() {
   const [intento, setIntento] = useState(0);
   const [seleccionado, setSeleccionado] = useState("");
   const [busqueda, setBusqueda] = useState("");
+  const [equipo, setEquipo] = useState<Heroe[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -62,6 +64,20 @@ export function App() {
     return () => controller.abort();
   }, [intento]);
 
+  const reclutarHeroe = (heroe: Heroe) => {
+    setSeleccionado(heroe.nombre);
+
+    setEquipo((actual) => {
+      if (actual.some((integrante) => integrante.id === heroe.id)) {
+        return actual;
+      }
+
+      return [...actual, heroe];
+    });
+  };
+
+  const resumen = resumirEquipo(equipo);
+
   return (
     <main>
       <header>
@@ -77,7 +93,7 @@ export function App() {
       {estado.estado === "error" && (
         <div role="alert">
           <p>{estado.mensaje}</p>
-          <button onClick={() => setIntento(n => n + 1)}>
+          <button onClick={() => setIntento((n) => n + 1)}>
             Reintentar
           </button>
         </div>
@@ -85,27 +101,57 @@ export function App() {
 
       {estado.estado === "listo" && (
         <>
-          <h2>{filtrarHeroes(estado.datos, busqueda).length} héroes disponibles</h2>
+          <h2>
+            {filtrarHeroes(estado.datos, busqueda).length} héroes disponibles
+          </h2>
+
           <input
-          type="text"
-          placeholder="Buscar héroe..."
-          value={busqueda}
-          onChange={(evento) => setBusqueda(evento.target.value)}
+            type="text"
+            placeholder="Buscar héroe..."
+            value={busqueda}
+            onChange={(evento) => setBusqueda(evento.target.value)}
           />
 
           <div className="catalogo">
-            {filtrarHeroes(estado.datos, busqueda).map(heroe => (
+            {filtrarHeroes(estado.datos, busqueda).map((heroe) => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
-                onReclutar={(heroe) => setSeleccionado(heroe.nombre)}
+                onReclutar={reclutarHeroe}
               />
             ))}
           </div>
 
           {seleccionado && (
-            <p>Héroe seleccionado: {seleccionado}</p>
+            <p>Último héroe seleccionado: {seleccionado}</p>
           )}
+
+          <section>
+            <h2>Mi equipo NEXO</h2>
+
+            <p>Héroes reclutados: {equipo.length}</p>
+            <p>Coste total: {resumen.coste} créditos</p>
+            <p>Potencia del equipo: {resumen.potencia}</p>
+            <p>Roles: {resumen.roles.join(", ") || "Ninguno"}</p>
+
+            <h3>Integrantes</h3>
+
+            {equipo.length === 0 ? (
+              <p>Aún no has reclutado héroes.</p>
+            ) : (
+              <ul>
+                {equipo.map((heroe) => (
+                  <li key={heroe.id}>
+                    {heroe.nombre} — {heroe.rol}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <button onClick={() => setEquipo([])}>
+              Vaciar equipo
+            </button>
+          </section>
         </>
       )}
     </main>

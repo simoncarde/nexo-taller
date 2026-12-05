@@ -1,55 +1,85 @@
+
 import {
     createContext,
     useContext,
     useReducer,
+    useState,
     type ReactNode,
-    type Dispatch,
 } from "react";
 
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { reclutarHeroe } from "../../../packages/dominio/reclutar";
+import { equipoReducer } from "../../../packages/dominio/equipoReducer";
 
-type AccionEquipo =
-    | { type: "RECLUTAR"; heroe: Heroe}
+type AccionContexto =
+    | { type: "RECLUTAR"; heroe: Heroe }
+    | { type: "RETIRAR"; id: number }
     | { type: "VACIAR" };
 
 type EquipoContexto = {
     equipo: Heroe[];
-    dispatch: Dispatch<AccionEquipo>;
+    dispatch: (accion: AccionContexto) => void;
 };
 
 const EquipoContext = createContext<EquipoContexto | undefined>(
     undefined
 );
 
-export function equipoReducer(
-    estado: Heroe[],
-    accion: AccionEquipo
-): Heroe[] {
-    switch (accion.type) {
-        case "RECLUTAR":
-            return reclutarHeroe(estado, accion.heroe);
-        case "VACIAR":
-            return [];
-        default:
-            return estado;
-    }
-}
+export function EquipoProvider({
+    children,
+}: {
+    children: ReactNode;
+}) {
+    const [ids, dispatchIds] = useReducer(equipoReducer, []);
+    const [heroesRegistrados, setHeroesRegistrados] = useState<
+        Record<number, Heroe>
+    >({});
 
-export function EquipoProvider({ children, }: { children: ReactNode; }) {
-    const [equipo, dispatch] = useReducer(equipoReducer, []);
+    const dispatch = (accion: AccionContexto) => {
+        switch (accion.type) {
+        case "RECLUTAR":
+            setHeroesRegistrados((actuales) => ({
+            ...actuales,
+            [accion.heroe.id]: accion.heroe,
+        }));
+
+        dispatchIds({
+            type: "AGREGAR",
+            id: accion.heroe.id,
+        });
+        break;
+
+        case "RETIRAR":
+            dispatchIds({
+            type: "RETIRAR",
+            id: accion.id,
+            });
+        break;
+
+        case "VACIAR":
+            dispatchIds({ type: "VACIAR" });
+            setHeroesRegistrados({});
+        break;
+        }
+    };
+
+    const equipo = ids
+        .map((id) => heroesRegistrados[id])
+        .filter((heroe): heroe is Heroe => heroe !== undefined);
+
     return (
         <EquipoContext.Provider value={{ equipo, dispatch }}>
-            { children }
+        {children}
         </EquipoContext.Provider>
     );
-}
+    }
 
-export function useEquipo() {
+    export function useEquipo() {
     const contexto = useContext(EquipoContext);
 
-    if(!contexto) {
-        throw new Error("useEquipo debe utilizarse dentro de EquipoProvider");
+    if (!contexto) {
+        throw new Error(
+        "useEquipo debe utilizarse dentro de EquipoProvider"
+        );
     }
 
     return contexto;

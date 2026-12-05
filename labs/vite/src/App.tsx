@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
@@ -6,6 +7,10 @@ import { TarjetaHeroe } from "./TarjetaHeroe";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { reclutarHeroe } from "../../../packages/dominio/reclutar";
+import {
+  cargarJson,
+  calcularPuntuacion,
+} from "../../../packages/dominio/cargar";
 
 export function App() {
   const [estado, setEstado] = useState<EstadoCarga<Heroe[]>>({
@@ -26,18 +31,16 @@ export function App() {
       setEstado({ estado: "cargando" });
 
       try {
-        const respuesta = await fetch(
+        const url =
           (import.meta.env.VITE_API_URL ||
             "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") +
-            "/catalogo",
-          { signal: controller.signal }
+          "/catalogo";
+
+        const datos: unknown = await cargarJson(
+          url,
+          controller.signal
         );
 
-        if (!respuesta.ok) {
-          throw new Error("No pudimos cargar los héroes");
-        }
-
-        const datos: unknown = await respuesta.json();
         const resultado = CatalogoSchema.safeParse(datos);
 
         if (!resultado.success) {
@@ -85,8 +88,14 @@ export function App() {
   const cargarEtiqueta = async () => {
     const modulo = await import("../../../packages/dominio/etiqueta");
     const resultado = modulo.crearEtiqueta(null);
-    setEtiqueta(resultado);
+
+    setEtiqueta(`${resultado.nombre} / ${resultado.presupuesto}`);
   };
+
+  const heroeSeleccionado =
+    estado.estado === "listo"
+      ? estado.datos.find((heroe) => heroe.nombre === seleccionado)
+      : undefined;
 
   const resumen = resumirEquipo(equipo);
 
@@ -135,7 +144,15 @@ export function App() {
           </div>
 
           {seleccionado && (
-            <p>Último héroe seleccionado: {seleccionado}</p>
+            <>
+              <p>Último héroe seleccionado: {seleccionado}</p>
+
+              {heroeSeleccionado && (
+                <p>
+                  Puntuación: {calcularPuntuacion(heroeSeleccionado)}
+                </p>
+              )}
+            </>
           )}
 
           {mensajeEquipo && (
@@ -175,12 +192,12 @@ export function App() {
             </button>
 
             <h3>Etiquetas de misión</h3>
+
             <button onClick={cargarEtiqueta}>
               Generar etiqueta de misión
             </button>
-            {etiqueta && (
-              <p>Etiqueta: {etiqueta}</p>
-            )}
+
+            {etiqueta && <p>Etiqueta: {etiqueta}</p>}
           </section>
         </>
       )}

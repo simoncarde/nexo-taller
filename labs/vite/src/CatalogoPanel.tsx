@@ -4,7 +4,9 @@ import { TarjetaHeroe } from "./TarjetaHeroe";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { useCatalogo } from "./useCatalogo";
 
-type Props = { onReclutar: (heroe: Heroe) => void; };
+type Props = {
+    onReclutar: (heroe: Heroe) => void;
+};
 
 export function CatalogoPanel({ onReclutar }: Props) {
     const { estado, reintentar } = useCatalogo();
@@ -12,42 +14,64 @@ export function CatalogoPanel({ onReclutar }: Props) {
 
     if (estado.estado === "cargando") {
         return (
-            <section>
-                <p role="status">Buscando héroes...</p>
-            </section>
+        <section className="estado-catalogo">
+            <p role="status">Conectando con la central y buscando agentes...</p>
+        </section>
         );
     }
 
     if (estado.estado === "error") {
         return (
-            <section>
-                <p role="alert">{estado.mensaje}</p>
-                <button onClick={reintentar}>Reintentar</button>
-            </section>
+        <section className="estado-catalogo">
+            <p role="alert">{estado.mensaje}</p>
+            <button className="boton-principal" onClick={reintentar}>
+            Reintentar conexión
+            </button>
+        </section>
         );
     }
 
     const heroesFiltrados = filtrarHeroes(estado.datos, busqueda);
 
     return (
-        <section>
-            <h2>{heroesFiltrados.length} héroes disponibles</h2>
+        <section className="panel-catalogo">
+        <div className="controles-catalogo">
+            <div>
+            <h3>Agentes disponibles</h3>
+            <p>Selecciona los integrantes de tu próximo escuadrón.</p>
+            </div>
+
+            <label className="buscador">
+            <span>⌕</span>
             <input
-                type="text"
-                placeholder="Buscar héroe..."
+                type="search"
+                placeholder="Buscar agente..."
                 value={busqueda}
                 onChange={(evento) => setBusqueda(evento.target.value)}
             />
+            </label>
+        </div>
 
+        <div className="resumen-catalogo">
+            <span>{heroesFiltrados.length} AGENTES ENCONTRADOS</span>
+            <span>CAPACIDAD DEL ESCUADRÓN: 04</span>
+        </div>
+
+        {heroesFiltrados.length === 0 ? (
+            <p className="sin-resultados">
+            No encontramos agentes con ese nombre.
+            </p>
+        ) : (
             <div className="catalogo">
-                {heroesFiltrados.map((heroe) => (
-                    <TarjetaHeroe
-                        key={heroe.id}
-                        heroe={heroe}
-                        onReclutar={onReclutar}
-                    />
-                ))}
+            {heroesFiltrados.map((heroe) => (
+                <TarjetaHeroe
+                key={heroe.id}
+                heroe={heroe}
+                onReclutar={onReclutar}
+                />
+            ))}
             </div>
+        )}
         </section>
     );
 }

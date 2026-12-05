@@ -1,4 +1,3 @@
-
 import {
     createContext,
     useContext,
@@ -20,15 +19,13 @@ type EquipoContexto = {
     dispatch: (accion: AccionContexto) => void;
 };
 
-const EquipoContext = createContext<EquipoContexto | undefined>(
-    undefined
-);
+const EquipoContext = createContext<EquipoContexto | undefined>(undefined);
 
 export function EquipoProvider({
     children,
-}: {
+    }: {
     children: ReactNode;
-}) {
+    }) {
     const [ids, dispatchIds] = useReducer(equipoReducer, []);
     const [heroesRegistrados, setHeroesRegistrados] = useState<
         Record<number, Heroe>
@@ -40,25 +37,25 @@ export function EquipoProvider({
             setHeroesRegistrados((actuales) => ({
             ...actuales,
             [accion.heroe.id]: accion.heroe,
-        }));
+            }));
 
-        dispatchIds({
-            type: "AGREGAR",
+            dispatchIds({
+            tipo: "agregar",
             id: accion.heroe.id,
-        });
-        break;
+            });
+            break;
 
         case "RETIRAR":
             dispatchIds({
-            type: "RETIRAR",
+            tipo: "retirar",
             id: accion.id,
             });
-        break;
+            break;
 
         case "VACIAR":
-            dispatchIds({ type: "VACIAR" });
+            dispatchIds({ tipo: "vaciar" });
             setHeroesRegistrados({});
-        break;
+            break;
         }
     };
 
@@ -71,9 +68,9 @@ export function EquipoProvider({
         {children}
         </EquipoContext.Provider>
     );
-    }
+}
 
-    export function useEquipo() {
+export function useEquipo() {
     const contexto = useContext(EquipoContext);
 
     if (!contexto) {

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
@@ -18,6 +17,7 @@ export function App() {
   const [busqueda, setBusqueda] = useState("");
   const [equipo, setEquipo] = useState<Heroe[]>([]);
   const [mensajeEquipo, setMensajeEquipo] = useState("");
+  const [etiqueta, setEtiqueta] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -80,6 +80,12 @@ export function App() {
     setEquipo((actual) => reclutarHeroe(actual, heroe));
     setSeleccionado(heroe.nombre);
     setMensajeEquipo(`${heroe.nombre} se ha unido al equipo.`);
+  };
+
+  const cargarEtiqueta = async () => {
+    const modulo = await import("../../../packages/dominio/etiqueta");
+    const resultado = modulo.crearEtiqueta(null);
+    setEtiqueta(resultado);
   };
 
   const resumen = resumirEquipo(equipo);
@@ -167,6 +173,14 @@ export function App() {
             >
               Vaciar equipo
             </button>
+
+            <h3>Etiquetas de misión</h3>
+            <button onClick={cargarEtiqueta}>
+              Generar etiqueta de misión
+            </button>
+            {etiqueta && (
+              <p>Etiqueta: {etiqueta}</p>
+            )}
           </section>
         </>
       )}

@@ -6,6 +6,7 @@ import { CatalogoSchema } from "../../../packages/dominio/esquemas";
 import { TarjetaHeroe } from "./TarjetaHeroe";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { reclutarHeroe } from "../../../packages/dominio/reclutar";
 
 export function App() {
   const [estado, setEstado] = useState<EstadoCarga<Heroe[]>>({
@@ -16,6 +17,7 @@ export function App() {
   const [seleccionado, setSeleccionado] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const [equipo, setEquipo] = useState<Heroe[]>([]);
+  const [mensajeEquipo, setMensajeEquipo] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -64,16 +66,20 @@ export function App() {
     return () => controller.abort();
   }, [intento]);
 
-  const reclutarHeroe = (heroe: Heroe) => {
+  const manejarReclutamiento = (heroe: Heroe) => {
+    if (equipo.some((integrante) => integrante.id === heroe.id)) {
+      setMensajeEquipo("Este héroe ya está en tu equipo.");
+      return;
+    }
+
+    if (equipo.length >= 4) {
+      setMensajeEquipo("Tu equipo ya tiene el máximo de 4 héroes.");
+      return;
+    }
+
+    setEquipo((actual) => reclutarHeroe(actual, heroe));
     setSeleccionado(heroe.nombre);
-
-    setEquipo((actual) => {
-      if (actual.some((integrante) => integrante.id === heroe.id)) {
-        return actual;
-      }
-
-      return [...actual, heroe];
-    });
+    setMensajeEquipo(`${heroe.nombre} se ha unido al equipo.`);
   };
 
   const resumen = resumirEquipo(equipo);
@@ -117,13 +123,17 @@ export function App() {
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
-                onReclutar={reclutarHeroe}
+                onReclutar={manejarReclutamiento}
               />
             ))}
           </div>
 
           {seleccionado && (
             <p>Último héroe seleccionado: {seleccionado}</p>
+          )}
+
+          {mensajeEquipo && (
+            <p role="status">{mensajeEquipo}</p>
           )}
 
           <section>
@@ -148,7 +158,13 @@ export function App() {
               </ul>
             )}
 
-            <button onClick={() => setEquipo([])}>
+            <button
+              onClick={() => {
+                setEquipo([]);
+                setSeleccionado("");
+                setMensajeEquipo("El equipo se ha vaciado.");
+              }}
+            >
               Vaciar equipo
             </button>
           </section>

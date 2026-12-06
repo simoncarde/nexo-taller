@@ -527,6 +527,47 @@ button {
     gap: 18px;
 }
 
+.selector-accesible-catalogo {
+    margin: 0 0 18px;
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    background: #102221;
+}
+
+.selector-accesible-catalogo summary {
+    padding: 12px 15px;
+    color: var(--texto);
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.selector-accesible-catalogo summary:focus-visible,
+.selector-accesible-catalogo button:focus-visible {
+    outline: 2px solid var(--verde);
+    outline-offset: 3px;
+}
+
+.selector-accesible-catalogo > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 15px 15px;
+}
+
+.selector-accesible-catalogo button {
+    min-height: 40px;
+    padding: 8px 13px;
+    border: 1px solid var(--borde);
+    border-radius: 5px;
+    background: var(--panel);
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.selector-accesible-catalogo button:hover {
+    border-color: var(--verde);
+}
+
 .tarjeta-heroe {
     min-width: 0;
     overflow: hidden;

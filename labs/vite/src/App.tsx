@@ -96,7 +96,8 @@ export function App() {
         <div className="nav-enlaces">
           <a href="#misiones">Campaña</a>
           <a href="#equipo">
-            Sala de mando <span className="contador-equipo">{equipo.length}</span>
+            Sala de mando{" "}
+            <span className="contador-equipo">{equipo.length}</span>
           </a>
           <a href="#catalogo">El reto ↗</a>
         </div>
@@ -208,17 +209,14 @@ export function App() {
             </div>
             <p className="texto-secundario">
               Explora los agentes disponibles
-              <br />
-              y reúne a tu equipo.
+              <br />y reúne a tu equipo.
             </p>
           </div>
 
           {seleccionado && (
             <div className="aviso-seleccion">
               Último agente reclutado: <strong>{seleccionado.nombre}</strong>
-              <span>
-                Puntuación: {calcularPuntuacion(seleccionado)}
-              </span>
+              <span>Puntuación: {calcularPuntuacion(seleccionado)}</span>
             </div>
           )}
 
@@ -261,7 +259,9 @@ export function App() {
             <div className="integrantes-equipo">
               <div className="titulo-integrantes">
                 <h3>Integrantes del escuadrón</h3>
-                <span>{resumen.roles.join(" · ") || "Sin roles asignados"}</span>
+                <span>
+                  {resumen.roles.join(" · ") || "Sin roles asignados"}
+                </span>
               </div>
 
               {equipo.length === 0 ? (
@@ -274,7 +274,9 @@ export function App() {
                     <div className="integrante" key={heroe.id}>
                       <div>
                         <strong>{heroe.nombre}</strong>
-                        <span>{heroe.rol} · {heroe.coste} créditos</span>
+                        <span>
+                          {heroe.rol} · {heroe.coste} créditos
+                        </span>
                       </div>
                       <button
                         className="boton-secundario"
@@ -291,7 +293,10 @@ export function App() {
                 <button className="boton-secundario" onClick={vaciarEquipo}>
                   Vaciar escuadrón
                 </button>
-                <button className="boton-principal boton-etiqueta" onClick={cargarEtiqueta}>
+                <button
+                  className="boton-principal boton-etiqueta"
+                  onClick={cargarEtiqueta}
+                >
                   Generar etiqueta de misión
                 </button>
               </div>

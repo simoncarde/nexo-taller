@@ -5,9 +5,9 @@ import "./style.css";
 import { EquipoProvider } from "./EquipoContext";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-<React.StrictMode>
+  <React.StrictMode>
     <EquipoProvider>
-        <App />
+      <App />
     </EquipoProvider>
-</React.StrictMode>
+  </React.StrictMode>,
 );

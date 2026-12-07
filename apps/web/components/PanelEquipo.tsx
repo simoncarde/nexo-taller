@@ -1,31 +1,80 @@
+
 "use client";
 
+import { useState } from "react";
 import { useEquipo } from "../context/equipo";
-import { Pendiente } from "./Pendiente";
+import { useSesion } from "../context/sesion";
+import { crearEquipo } from "../lib/servicios";
 
-type Props = {
-  misionId: number;
+type ErrorHTTP = Error & {
+  status?: number;
 };
 
-// Panel lateral de la formación: el equipo actual, sus cifras y el botón para guardar.
-export function PanelEquipo({ misionId }: Props) {
+export function PanelEquipo({ misionId }: { misionId: number }) {
   const { ids } = useEquipo();
+  const { sesion } = useSesion();
+
+  const [cargando, setCargando] = useState(false);
+  const [mensaje, setMensaje] = useState("");
+  const [equipoGuardado, setEquipoGuardado] = useState<unknown>(null);
+
+  async function guardarEquipo() {
+    if (!sesion?.token) {
+      setMensaje("Debes iniciar sesión para guardar el equipo.");
+      return;
+    }
+
+    if (ids.length < 2 || ids.length > 4) {
+      setMensaje("El equipo debe tener entre 2 y 4 héroes.");
+      return;
+    }
+
+    setCargando(true);
+    setMensaje("");
+
+    try {
+      const resultado = await crearEquipo(sesion.token, {
+        nombre: "Mi equipo",
+        integrantes: ids,
+      });
+
+      setEquipoGuardado(resultado);
+      setMensaje("Equipo creado correctamente.");
+    } catch (error) {
+      const fallo = error as ErrorHTTP;
+      setMensaje(
+        fallo.status
+          ? `Error ${fallo.status}: ${fallo.message}`
+          : `Error de conexión: ${fallo.message}`
+      );
+    } finally {
+      setCargando(false);
+    }
+  }
+
   return (
     <aside className="panel-equipo" aria-label="Tu equipo">
-      <p className="kicker">Misión {misionId} · {ids.length} de 4 héroes</p>
-      <Pendiente pasos={[10, 6]} titulo="Puestos del escuadrón">
-        Muestra los cuatro puestos con los héroes de ids y un botón para retirar cada uno.
-        El reducer del paso 10 impide repetidos y un quinto integrante.
-      </Pendiente>
-      <Pendiente pasos={[5, 20]} titulo="Presupuesto, potencia y requisitos">
-        Calcula coste, potencia y roles con resumirEquipo (paso 5) y compáralos con la misión.
-        El nombre del equipo y los integrantes se validan con el formulario del paso 20.
-      </Pendiente>
-      <Pendiente pasos={[17, 18, 21, 22]} titulo="Guardar y asignar">
-        Con la sesión activa: crearEquipo (paso 17 o 18), valida la respuesta con interpretarEquipo
-        (paso 21) y asigna el equipo a la misión con asignarEquipo por GraphQL (paso 22) o con
-        crearAsignacion. Muestra los errores de la API (400, 401, 409) junto al botón.
-      </Pendiente>
+      <p className="kicker">
+        Misión {misionId} · {ids.length} de 4 héroes
+      </p>
+
+      <h2>Tu escuadrón</h2>
+
+      <p>Integrantes: {ids.join(", ") || "Ninguno"}</p>
+
+      <button
+        type="button"
+        onClick={guardarEquipo}
+        disabled={cargando || ids.length < 2 || ids.length > 4}
+      >
+        {cargando ? "Guardando..." : "Guardar equipo"}
+      </button>
+
+      {mensaje && <p role="status">{mensaje}</p>}
+
+      {equipoGuardado !== null && (
+        <pre>{JSON.stringify(equipoGuardado, null, 2)}</pre>
+      )}
     </aside>
   );
 }

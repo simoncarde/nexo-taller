@@ -1,21 +1,27 @@
 
+import Link from "next/link";
 import { EnlaceHeroe } from "../../components/EnlaceHeroe";
 import { FiltrosCatalogo } from "../../components/FiltrosCatalogo";
-import { Pendiente } from "../../components/Pendiente";
-import { cargarCatalogoServidor } from "../../lib/catalogoServidor";
-import { API_NEXO } from "../../lib/config";
+import { obtenerHeroes } from "../../lib/servicios";
 import type { Heroe } from "../../../../packages/dominio/tipos";
 
-type RespuestaCatalogo = {
-  heroes: Heroe[];
+type PaginaHeroes = {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: Heroe[];
 };
 
-export default async function Catalogo() {
-  const datos = (await cargarCatalogoServidor(
-    API_NEXO
-  )) as RespuestaCatalogo;
+type Props = {
+  searchParams: Promise<{ pagina?: string }>;
+};
 
-  const heroes = datos.heroes;
+export default async function Catalogo({ searchParams }: Props) {
+  const parametros = await searchParams;
+  const pagina = Math.max(1, Number(parametros.pagina) || 1);
+
+  const datos = (await obtenerHeroes(pagina)) as PaginaHeroes;
+  const heroes = datos.results;
 
   return (
     <main className="pagina">
@@ -25,27 +31,36 @@ export default async function Catalogo() {
       <FiltrosCatalogo heroes={heroes} />
 
       <section aria-label="Héroes del catálogo">
-        <h2>Héroes disponibles ({heroes.length})</h2>
+        <h2>Héroes disponibles</h2>
+        <p>Total de héroes: {datos.count}</p>
+        <p>Página: {pagina}</p>
 
         <ul>
           {heroes.map((heroe) => (
             <li key={heroe.id}>
               <EnlaceHeroe
-                heroe={{
-                  id: heroe.id,
-                  nombre: heroe.nombre,
-                }}
+                heroe={{ id: heroe.id, nombre: heroe.nombre }}
               />
             </li>
           ))}
         </ul>
-      </section>
 
-      <Pendiente pasos={[17, 25]} titulo="Tarjetas de héroes">
-        Utiliza TarjetaHeroe para mostrar el retrato, rol, coste y
-        estadísticas de cada héroe (paso 17). Aprovecha la caché
-        del paso 25 para evitar peticiones repetidas.
-      </Pendiente>
+        <nav aria-label="Paginación">
+          {datos.previous && (
+            <Link href={`/catalogo?pagina=${pagina - 1}`}>
+              ← Anterior
+            </Link>
+          )}
+
+          {" "}
+
+          {datos.next && (
+            <Link href={`/catalogo?pagina=${pagina + 1}`}>
+              Siguiente →
+            </Link>
+          )}
+        </nav>
+      </section>
     </main>
   );
 }

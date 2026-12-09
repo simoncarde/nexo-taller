@@ -1139,3 +1139,27 @@ input:focus-visible {
     animation-duration: 0.01ms !important;
   }
 }
+
+.importar-seleccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--borde);
+  background: #102221;
+  color: var(--secundario);
+  font-size: 12px;
+}
+
+.importar-seleccion input[type="file"] {
+  max-width: 100%;
+  color: var(--texto);
+  font: inherit;
+}
+
+.importar-seleccion .mensaje-equipo {
+  flex-basis: 100%;
+  margin: 0;
+}

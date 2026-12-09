@@ -17,9 +17,11 @@
     "dev:web": "next dev apps/web"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
     "next": "^15.5.29",
     "react": "18.3.1",
     "react-dom": "18.3.1",
+    "react-hook-form": "^7.93.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -29,11 +29,16 @@ import {
 import {
     listarAsignaciones,
     obtenerAsignacion,
-    crearAsignacion,
     reemplazarAsignacion,
     actualizarAsignacion,
     eliminarAsignacion,
 } from "@/lib/asignaciones";
+
+import {
+    consultarMision,
+    asignarEquipo,
+    type MisionGraphQL,
+} from "@/lib/consultas";
 
 import type {
     Equipo,
@@ -102,6 +107,8 @@ export default function MisEquipos() {
 
     const [equipoAsignacion, setEquipoAsignacion] = useState("");
     const [misionAsignacion, setMisionAsignacion] = useState("");
+    const [misionGraphQL, setMisionGraphQL] = useState<MisionGraphQL | null>(null);
+    const [consultandoMision, setConsultandoMision] = useState(false);
 
     const [procesando, setProcesando] = useState(false);
 
@@ -468,13 +475,44 @@ export default function MisEquipos() {
         }
     };
 
-    // Crear asignación.
+    // Consultar misión mediante GraphQL.
+    async function manejarConsultarMision() {
+        const misionId = Number(misionAsignacion);
+
+        if (!Number.isInteger(misionId) || misionId <= 0) {
+            setError("Ingresa un ID de misión válido.");
+            return;
+        }
+
+        setError("");
+        setMensaje("");
+        setConsultandoMision(true);
+
+        try {
+            const resultado = await consultarMision(misionId);
+            setMisionGraphQL(resultado);
+        } catch (error) {
+            setMisionGraphQL(null);
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : "No fue posible consultar la misión."
+            );
+        } finally {
+            setConsultandoMision(false);
+        }
+    }
+
+    // Asignar equipo mediante la mutación GraphQL.
     async function manejarCrearAsignacion(
         evento: React.FormEvent<HTMLFormElement>
     ) {
         evento.preventDefault();
 
-        if (!token) return;
+        if (!token) {
+            setError("Debes iniciar sesión para asignar un equipo.");
+            return;
+        }
 
         const equipoId = Number(equipoAsignacion);
         const misionId = Number(misionAsignacion);
@@ -489,12 +527,28 @@ export default function MisEquipos() {
             return;
         }
 
-        await ejecutarOperacion(() =>
-            crearAsignacion(token, { equipoId, misionId })
-        );
+        setProcesando(true);
+        setError("");
+        setMensaje("");
+        setDetalle(null);
 
-        setEquipoAsignacion("");
-        setMisionAsignacion("");
+        try {
+            const resultado = await asignarEquipo(token, { equipoId, misionId });
+            setDetalle(resultado);
+            setMensaje("Equipo asignado a la misión correctamente.");
+            setEquipoAsignacion("");
+            setMisionAsignacion("");
+            setMisionGraphQL(null);
+            await consultarDatos();
+        } catch (error) {
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : "No fue posible asignar el equipo. Puedes intentarlo nuevamente."
+            );
+        } finally {
+            setProcesando(false);
+        }
     }
 
     async function consultarEquipo(id: number) {
@@ -1005,17 +1059,45 @@ export default function MisEquipos() {
                         type="number"
                         min="1"
                         value={misionAsignacion}
-                        onChange={(evento) =>
-                            setMisionAsignacion(evento.target.value)
-                        }
+                        onChange={(evento) => {
+                            setMisionAsignacion(evento.target.value);
+                            setMisionGraphQL(null);
+                        }}
                         required
                     />
+
+                    <button
+                        type="button"
+                        onClick={() => void manejarConsultarMision()}
+                        disabled={consultandoMision || !misionAsignacion}
+                    >
+                        {consultandoMision ? "Consultando misión..." : "Consultar misión (GraphQL)"}
+                    </button>
+
+                    {misionGraphQL && (
+                        <section aria-label="Detalle de misión">
+                            <h3>{misionGraphQL.nombre}</h3>
+                            <p>Lugar: {misionGraphQL.lugar.nombre}</p>
+                            <h4>Héroes requeridos</h4>
+                            {misionGraphQL.heroes.length === 0 ? (
+                                <p>Esta misión no tiene héroes asociados.</p>
+                            ) : (
+                                <ul>
+                                    {misionGraphQL.heroes.map((heroe) => (
+                                        <li key={heroe.id}>
+                                            {heroe.nombre} — {heroe.rol}
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
+                    )}
 
                     <button
                         type="submit"
                         disabled={procesando || equipos.length === 0}
                     >
-                        Crear asignación
+                        {procesando ? "Asignando..." : "Asignar equipo (GraphQL)"}
                     </button>
                 </form>
             </section>

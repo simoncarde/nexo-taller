@@ -14,10 +14,14 @@
     "build:web": "next build apps/web",
     "start:web": "next start apps/web",
     "test:e2e": "playwright test",
-    "dev:web": "next dev apps/web"
+    "dev:web": "next dev apps/web",
+    "dev:signals": "vite --config labs/signals/vite.config.ts",
+    "build:signals": "tsc --noEmit && vite build --config labs/signals/vite.config.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",
+    "@preact/signals-core": "^1.14.5",
+    "@preact/signals-react": "^3.12.0",
     "next": "^15.5.29",
     "react": "18.3.1",
     "react-dom": "18.3.1",

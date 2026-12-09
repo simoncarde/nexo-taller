@@ -1,36 +1,40 @@
 export const API = process.env.NEXT_PUBLIC_NEXO_API ?? "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
 
-type ErrorHTTP = Error & {
-    status: number,
-};
-
-async function procesarRespuesta(respuesta: Response): Promise<unknown> {
+async function procesarRespuesta<T>(
+    respuesta: Response
+): Promise<T | undefined> {
     if (!respuesta.ok) {
-        let mensaje = `Error HTTP ${respuesta.status}`;
+        let mensaje = "Ocurrió un error en la petición.";
 
         try {
             const datos = await respuesta.json();
 
-            if (typeof datos.error === "string") {
-                mensaje = datos.error;
-            } else if (typeof datos.error === "object" && datos.error !== null) {
-                mensaje = datos.error.mensaje ?? datos.error.message ?? mensaje;
-            } else {
-                mensaje = datos.mensaje ?? datos.message ?? mensaje;
-            }
+            mensaje =
+                datos?.error?.mensaje ??
+                datos?.mensaje ??
+                datos?.message ??
+                (typeof datos?.error === "string" ? datos.error : undefined) ??
+                mensaje;
         } catch {
-            /* Conservamos el mensaje HTTP si no hay JSON. */
+            // La respuesta de error no contenía JSON válido.
         }
-        const error = new Error(mensaje) as ErrorHTTP;
+
+        const error = new Error(mensaje) as Error & { status: number };
         error.status = respuesta.status;
         throw error;
     }
+
     if (respuesta.status === 204) {
         return undefined;
     }
 
-    return respuesta.json();
+    try {
+        return (await respuesta.json()) as T;
+    } catch {
+        throw new Error("Respuesta inválida");
+    }
 }
+
 
 export async function listarEquipos(token: string) {
     const respuesta = await fetch(`${API}/equipos`, {

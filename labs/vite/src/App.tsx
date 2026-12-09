@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
-import { calcularPuntuacion } from "../../../packages/dominio/cargar";
+import {
+  cargarMotorPotencia,
+  calcularMediaJavaScript,
+  type MotorPotencia,
+} from "./potencia";
 import { CatalogoPanel } from "./CatalogoPanel";
 import { useEquipo } from "./EquipoContext";
 
@@ -44,6 +48,25 @@ export function App() {
   const [seleccionado, setSeleccionado] = useState<Heroe | null>(null);
   const [mensajeEquipo, setMensajeEquipo] = useState("");
   const [etiqueta, setEtiqueta] = useState("");
+  const [motorPotencia, setMotorPotencia] = useState<MotorPotencia>({
+    media: calcularMediaJavaScript,
+    nombre: "JavaScript (respaldo)",
+    tiempoCargaMs: 0,
+  });
+
+  useEffect(() => {
+    let vigente = true;
+
+    cargarMotorPotencia().then((resultado) => {
+      if (vigente) {
+        setMotorPotencia(resultado);
+      }
+    });
+
+    return () => {
+      vigente = false;
+    };
+  }, []);
 
   const manejarReclutamiento = (heroe: Heroe) => {
     if (equipo.some((integrante) => integrante.id === heroe.id)) {
@@ -84,6 +107,18 @@ export function App() {
   };
 
   const resumen = resumirEquipo(equipo);
+  const potenciaEquipo = Math.round(
+    equipo.reduce(
+      (total, heroe) =>
+        total +
+        motorPotencia.media(
+          heroe.fuerza,
+          heroe.inteligencia,
+          heroe.velocidad,
+        ),
+      0,
+    ),
+  );
 
   return (
     <div className="sitio-nexo">
@@ -216,7 +251,15 @@ export function App() {
           {seleccionado && (
             <div className="aviso-seleccion">
               Último agente reclutado: <strong>{seleccionado.nombre}</strong>
-              <span>Puntuación: {calcularPuntuacion(seleccionado)}</span>
+              <span>
+                Puntuación: {Math.round(
+                  motorPotencia.media(
+                    seleccionado.fuerza,
+                    seleccionado.inteligencia,
+                    seleccionado.velocidad,
+                  ),
+                )}
+              </span>
             </div>
           )}
 
@@ -241,6 +284,15 @@ export function App() {
           </div>
 
           <div className="panel-equipo">
+            <p className="mensaje-equipo" role="status">
+              Motor de potencia: <strong>{motorPotencia.nombre}</strong>
+              {motorPotencia.tiempoCargaMs > 0 && (
+                <> · carga y transferencia: {motorPotencia.tiempoCargaMs.toFixed(2)} ms</>
+              )}
+              {"error" in motorPotencia && motorPotencia.error && (
+                <> · Motivo del respaldo: {motorPotencia.error}</>
+              )}
+            </p>
             <div className="estadisticas-equipo">
               <div>
                 <span>Agentes reclutados</span>
@@ -252,7 +304,7 @@ export function App() {
               </div>
               <div>
                 <span>Potencia del equipo</span>
-                <strong>{resumen.potencia}</strong>
+                <strong>{potenciaEquipo}</strong>
               </div>
             </div>
 

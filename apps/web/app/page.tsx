@@ -1,30 +1,127 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Pendiente } from "../components/Pendiente";
+import { useSesion } from "@/context/sesion";
+import {
+    iniciarSesion,
+    registrarUsuario,
+    type Credenciales,
+} from "@/lib/autenticacion";
 
-// Campaña: portada y misiones. Es un componente de servidor.
-export default function Campana() {
-  return (
-    <main className="pagina">
-      <section aria-labelledby="titulo-portada">
-        <p className="kicker">Ciudad Nexo / Sector 07</p>
-        <h1 id="titulo-portada">Forma tu escuadrón. Protege la ciudad.</h1>
-        <Pendiente pasos={[16, 25, 33]} titulo="Portada">
-          Agrega la imagen de Ciudad Nexo con next/image (prioridad y tamaños declarados), el texto
-          de presentación y un botón con la clase boton-primario hacia la primera misión.
-        </Pendiente>
-      </section>
+export default function IngresarPage() {
+    const router = useRouter();
+    const { guardarSesion } = useSesion();
 
-      <section aria-labelledby="titulo-misiones">
-        <h2 id="titulo-misiones">Misiones</h2>
-        <Pendiente pasos={[16, 7, 5]} titulo="Tarjetas de misión">
-          Carga las misiones en el servidor con cargarCatalogoServidor(API_NEXO) (paso 16) y muestra
-          una tarjeta por misión: nombre, presupuesto, objetivo y roles requeridos (pasos 5 y 7).
-          Cada tarjeta enlaza a /formacion/[id]. Agrega app/loading.tsx y app/error.tsx con reintento.
-        </Pendiente>
-        <p>
-          Mientras tanto puedes navegar a la <Link href="/formacion/1">formación de la misión 1</Link>.
-        </p>
-      </section>
-    </main>
-  );
+    const [modo, setModo] = useState<"ingresar" | "registro">("ingresar");
+    const [usuario, setUsuario] = useState("");
+    const [clave, setClave] = useState("");
+    const [cargando, setCargando] = useState(false);
+    const [error, setError] = useState("");
+
+    async function manejarEnvio(evento: FormEvent<HTMLFormElement>) {
+        evento.preventDefault();
+        setError("");
+
+        const datos: Credenciales = {
+            usuario: usuario.trim(),
+            clave,
+        };
+
+        if (!datos.usuario || !datos.clave) {
+            setError("Debes completar el usuario y la contraseña.");
+            return;
+        }
+
+        setCargando(true);
+
+        try {
+            const nuevaSesion =
+                modo === "ingresar"
+                    ? await iniciarSesion(datos)
+                    : await registrarUsuario(datos);
+
+            guardarSesion(nuevaSesion);
+            router.push("/equipos");
+        } catch (error) {
+            setError(
+                error instanceof Error
+                    ? error.message
+                    : "No fue posible completar la solicitud."
+            );
+        } finally {
+            setCargando(false);
+        }
+    }
+
+    return (
+        <main className="pagina">
+            <p className="kicker">NEXO · Central de héroes</p>
+
+            <h1>
+                {modo === "ingresar" ? "Iniciar sesión" : "Crear cuenta"}
+            </h1>
+
+            <p>
+                {modo === "ingresar"
+                    ? "Ingresa tus credenciales para consultar tus equipos."
+                    : "Regístrate para crear tu cuenta de operador."}
+            </p>
+
+            <form onSubmit={manejarEnvio}>
+                <label htmlFor="usuario">Usuario</label>
+                <input
+                    id="usuario"
+                    value={usuario}
+                    onChange={(evento) => setUsuario(evento.target.value)}
+                    autoComplete="username"
+                    required
+                />
+
+                <label htmlFor="clave">Contraseña</label>
+                <input
+                    id="clave"
+                    type="password"
+                    value={clave}
+                    onChange={(evento) => setClave(evento.target.value)}
+                    autoComplete={
+                        modo === "ingresar"
+                            ? "current-password"
+                            : "new-password"
+                    }
+                    required
+                />
+
+                {error && <p role="alert">{error}</p>}
+
+                <button type="submit" disabled={cargando}>
+                    {cargando
+                        ? "Procesando..."
+                        : modo === "ingresar"
+                            ? "Ingresar"
+                            : "Registrarme"}
+                </button>
+            </form>
+
+            <button
+                type="button"
+                onClick={() => {
+                    setModo(
+                        modo === "ingresar" ? "registro" : "ingresar"
+                    );
+                    setError("");
+                }}
+                disabled={cargando}
+            >
+                {modo === "ingresar"
+                    ? "¿No tienes cuenta? Regístrate"
+                    : "¿Ya tienes cuenta? Inicia sesión"}
+            </button>
+
+            <p>
+                <Link href="/">Volver al inicio</Link>
+            </p>
+        </main>
+    );
 }

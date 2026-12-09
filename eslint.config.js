@@ -1,3 +1,4 @@
+
 import js from "@eslint/js";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
@@ -6,7 +7,20 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "node_modules/**", "coverage/**", ".git/**"],
+    ignores: [
+      "dist/**",
+      "**/dist/**",
+      "node_modules/**",
+      "**/node_modules/**",
+      "coverage/**",
+      ".git/**",
+      "**/.next/**",
+      "apps/web/next-env.d.ts",
+      "out/**",
+      "build/**",
+      ".github/modernize/**",
+      ".github/**",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -23,8 +37,9 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       "react-refresh/only-export-components": [
         "warn",
-        { allowConstantExport: true,
-          allowExportNames: ["metadata",]
+        {
+          allowConstantExport: true,
+          allowExportNames: ["metadata"],
         },
       ],
     },

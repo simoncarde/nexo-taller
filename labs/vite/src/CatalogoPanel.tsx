@@ -10,12 +10,44 @@ type Props = {
 };
 
 export function CatalogoPanel({ onReclutar }: Props) {
-  const { estado, reintentar } = useCatalogo();
+  const { estado, reintentar, actualizar, metricas } = useCatalogo();
   const [busqueda, setBusqueda] = useState("");
+
+  const controles = (
+    <div className="acciones-catalogo">
+      <div className="metricas-catalogo" aria-live="polite">
+        <span>Solicitudes al servidor: <strong>{metricas.peticiones}</strong></span>
+        <span>
+          Última petición:{" "}
+          <strong>
+            {metricas.tiempoUltimaPeticionMs === null
+              ? "—"
+              : `${metricas.tiempoUltimaPeticionMs.toFixed(2)} ms`}
+          </strong>
+        </span>
+        <span>
+          Fuente: <strong>{metricas.origen === "red"
+            ? "servidor"
+            : metricas.origen === "caché"
+              ? "caché en memoria"
+              : "pendiente"}</strong>
+        </span>
+      </div>
+      <button
+        type="button"
+        className="boton-actualizar-catalogo"
+        onClick={actualizar}
+        disabled={estado.estado === "cargando"}
+      >
+        Actualizar
+      </button>
+    </div>
+  );
 
   if (estado.estado === "cargando") {
     return (
       <section className="estado-catalogo">
+        {controles}
         <EstadoCatalogo
           estado="cargando"
           heroes={[]}
@@ -29,6 +61,7 @@ export function CatalogoPanel({ onReclutar }: Props) {
   if (estado.estado === "error") {
     return (
       <section className="estado-catalogo">
+        {controles}
         <EstadoCatalogo
           estado="error"
           heroes={[]}
@@ -44,6 +77,7 @@ export function CatalogoPanel({ onReclutar }: Props) {
 
   return (
     <section className="panel-catalogo">
+      {controles}
       <div className="controles-catalogo">
         <div>
           <h3>Agentes disponibles</h3>

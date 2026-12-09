@@ -1,5 +1,6 @@
-export const API =
-    "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+import { API_NEXO } from "./config";
+
+export const API = API_NEXO;
 
 export type ErrorHTTP = Error & {
     status?: number;

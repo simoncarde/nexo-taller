@@ -1,4 +1,6 @@
-export const API = process.env.NEXT_PUBLIC_NEXO_API ?? "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+import { API_NEXO } from "./config";
+
+export const API = API_NEXO;
 
 async function procesarRespuesta<T>(
     respuesta: Response

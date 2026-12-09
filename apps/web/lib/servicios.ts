@@ -1,5 +1,7 @@
+import { API_NEXO } from "./config";
 
-const API_NEXO="https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+
+
 
 type ErrorHTTP = Error & {
     status: number;

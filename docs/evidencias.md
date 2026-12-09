@@ -193,10 +193,10 @@ Pendiente:
 
 ## Módulo 6 · Despliegue en producción
 
-Archivo y símbolo:
-Prueba o captura:
-Qué aprendí:
-Pendiente:
+Archivo y símbolo: `scripts/comprobarPublicacion.ts` · `comprobarPublicacion`; `apps/web/lib/config.ts` · `API_NEXO`; `docs/despliegue.md`.
+Prueba o captura: comprobación de las URLs reales con Node, despliegue HTTPS en Vercel, rutas directas, login y operaciones CRUD en una sesión nueva.
+Qué aprendí: configurar una API por variable de entorno, verificar frontend y API de forma independiente y documentar un procedimiento de rollback.
+Pendiente: registrar URL HTTPS, commit, prueba de humo y rollback reales.
 
 ## Módulo 6 · Profesionalización frontend
 

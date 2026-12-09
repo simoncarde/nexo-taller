@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "dev:web": "next dev apps/web",
     "dev:signals": "vite --config labs/signals/vite.config.ts",
-    "build:signals": "tsc --noEmit && vite build --config labs/signals/vite.config.ts"
+    "build:signals": "tsc --noEmit && vite build --config labs/signals/vite.config.ts",
+    "check:publication": "node scripts/ejecutar-comprobacion.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",

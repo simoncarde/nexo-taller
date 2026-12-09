@@ -1,0 +1,50 @@
+name: Calidad
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    name: Verificar proyecto
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar lint
+        run: npm run lint
+
+      - name: Verificar tipos
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas
+        run: npm test -- --run
+
+      - name: Construir aplicación principal
+        run: npm run build
+
+      - name: Construir aplicación web
+        run: npm run build:web
+
+      - name: Construir laboratorio de Signals
+        run: npm run build:signals
+
+  deploy:
+    name: Despliegue (pendiente de configurar proveedor)
+    runs-on: ubuntu-latest
+    needs: verificar
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Confirmar checks aprobados
+        run: echo "Los checks finalizaron correctamente. Configura aquí el despliegue del proveedor elegido."

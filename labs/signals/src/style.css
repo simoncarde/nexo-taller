@@ -1,0 +1,43 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #e8f1ed;
+  background: #071b19;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+button {
+  border: 1px solid #b9e87b;
+  border-radius: 9px;
+  padding: 0.7rem 1rem;
+  color: #10231d;
+  background: #c4f28b;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.06); }
+.laboratorio { width: min(900px, calc(100% - 2rem)); margin: 0 auto; padding: 3rem 0; }
+.encabezado { margin-bottom: 2rem; }
+.etiqueta, .subtitulo { color: #a9c5b8; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+h1 { margin: 0.4rem 0; font-size: clamp(2rem, 5vw, 3rem); }
+h2 { margin-top: 0; font-size: 1.2rem; }
+.encabezado > p:last-child, .nota p, .nota li { color: #bfd0c8; line-height: 1.65; }
+.panel { margin: 1rem 0; padding: 1.4rem; border: 1px solid #31514a; border-radius: 14px; background: #102a26; }
+.saldo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.saldo div { display: grid; gap: 0.5rem; }
+.saldo strong { font-size: 2rem; }
+.positivo { color: #c4f28b; }
+.negativo { color: #ff9c9c; }
+.controles { display: flex; align-items: center; flex-wrap: wrap; gap: 0.7rem; }
+input { width: 150px; padding: 0.7rem; border: 1px solid #54736a; border-radius: 8px; color: #f4fff9; background: #071b19; }
+.lista-costes { display: grid; gap: 0.65rem; padding: 0; list-style: none; }
+.lista-costes li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.8rem; border-radius: 8px; background: #193a33; }
+.secundario { border-color: #78958b; color: #e8f1ed; background: transparent; }
+.mensaje { color: #c4f28b; }
+.vacio { color: #a9c5b8; }
+.nota { margin-top: 1.5rem; padding: 1.2rem 1.4rem; border-left: 4px solid #c4f28b; background: #102a26; }
+code { color: #d5f6a7; }
+@media (max-width: 560px) { .saldo { grid-template-columns: 1fr; } .controles { align-items: stretch; flex-direction: column; } input { width: 100%; } .lista-costes li { align-items: stretch; flex-direction: column; } }

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
@@ -147,7 +148,7 @@ export function App() {
         <section className="portada" id="inicio">
           <div className="portada-fondo" />
           <div className="portada-contenido">
-            <p className="sobretitulo">CIUDAD NEXO / SECTOR 07</p>
+            <p className="sobretitulo kicker">CIUDAD NEXO / SECTOR 07</p>
 
             <h1>
               El mañana
@@ -163,7 +164,10 @@ export function App() {
               Forma tu escuadrón. Protege la ciudad.
             </p>
 
-            <a className="boton-principal" href="#misiones">
+            <a
+              className="boton-principal boton-primario"
+              href="#misiones"
+            >
               Elegir una misión <span>↗</span>
             </a>
           </div>
@@ -177,7 +181,7 @@ export function App() {
         <section className="seccion-misiones" id="misiones">
           <div className="encabezado-seccion">
             <div>
-              <p className="sobretitulo">01 / EL OBJETIVO</p>
+              <p className="sobretitulo kicker">01 / EL OBJETIVO</p>
               <h2>La ciudad no espera.</h2>
             </div>
 
@@ -190,15 +194,22 @@ export function App() {
 
           <div className="rejilla-misiones">
             {misiones.map((mision) => (
-              <article className="tarjeta-mision" key={mision.numero}>
+              <article
+                className="tarjeta-mision superficie"
+                key={mision.numero}
+              >
                 <div className={`imagen-mision ${mision.estilo}`}>
                   <span className="etiqueta-riesgo">{mision.riesgo}</span>
                 </div>
 
                 <div className="contenido-mision">
-                  <p className="numero-mision">OPERACIÓN {mision.numero}</p>
+                  <p className="numero-mision">
+                    OPERACIÓN {mision.numero}
+                  </p>
                   <h3>{mision.nombre}</h3>
-                  <p className="descripcion-mision">{mision.descripcion}</p>
+                  <p className="descripcion-mision">
+                    {mision.descripcion}
+                  </p>
 
                   <div className="datos-mision">
                     <div>
@@ -231,6 +242,7 @@ export function App() {
               </article>
             ))}
           </div>
+
           <p className="nota-misiones">
             Misiones de muestra para la presentación visual de la central.
           </p>
@@ -239,20 +251,23 @@ export function App() {
         <section className="seccion-catalogo" id="catalogo">
           <div className="encabezado-seccion encabezado-catalogo">
             <div>
-              <p className="sobretitulo">02 / RECLUTAMIENTO</p>
+              <p className="sobretitulo kicker">02 / RECLUTAMIENTO</p>
               <h2>Tu escuadrón empieza aquí.</h2>
             </div>
             <p className="texto-secundario">
               Explora los agentes disponibles
-              <br />y reúne a tu equipo.
+              <br />
+              y reúne a tu equipo.
             </p>
           </div>
 
           {seleccionado && (
-            <div className="aviso-seleccion">
-              Último agente reclutado: <strong>{seleccionado.nombre}</strong>
+            <div className="aviso-seleccion superficie">
+              Último agente reclutado:{" "}
+              <strong>{seleccionado.nombre}</strong>
               <span>
-                Puntuación: {Math.round(
+                Puntuación:{" "}
+                {Math.round(
                   motorPotencia.media(
                     seleccionado.fuerza,
                     seleccionado.inteligencia,
@@ -275,7 +290,7 @@ export function App() {
         <section className="seccion-equipo" id="equipo">
           <div className="encabezado-seccion">
             <div>
-              <p className="sobretitulo">03 / SALA DE MANDO</p>
+              <p className="sobretitulo kicker">03 / SALA DE MANDO</p>
               <h2>Centro de operaciones.</h2>
             </div>
             <span className="contador-grande">
@@ -283,16 +298,20 @@ export function App() {
             </span>
           </div>
 
-          <div className="panel-equipo">
+          <div className="panel-equipo superficie">
             <p className="mensaje-equipo" role="status">
               Motor de potencia: <strong>{motorPotencia.nombre}</strong>
               {motorPotencia.tiempoCargaMs > 0 && (
-                <> · carga y transferencia: {motorPotencia.tiempoCargaMs.toFixed(2)} ms</>
+                <>
+                  {" "}· carga y transferencia:{" "}
+                  {motorPotencia.tiempoCargaMs.toFixed(2)} ms
+                </>
               )}
               {"error" in motorPotencia && motorPotencia.error && (
                 <> · Motivo del respaldo: {motorPotencia.error}</>
               )}
             </p>
+
             <div className="estadisticas-equipo">
               <div>
                 <span>Agentes reclutados</span>
@@ -342,11 +361,14 @@ export function App() {
               )}
 
               <div className="acciones-equipo">
-                <button className="boton-secundario" onClick={vaciarEquipo}>
+                <button
+                  className="boton-secundario"
+                  onClick={vaciarEquipo}
+                >
                   Vaciar escuadrón
                 </button>
                 <button
-                  className="boton-principal boton-etiqueta"
+                  className="boton-principal boton-primario boton-etiqueta"
                   onClick={cargarEtiqueta}
                 >
                   Generar etiqueta de misión

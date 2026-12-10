@@ -1,0 +1,45 @@
+:root {
+  /* Tipografía */
+  --texto-xs: 0.6875rem; /* 11px */
+  --texto-sm: 0.8125rem; /* 13px */
+  --texto-base: 1rem; /* 16px */
+  --texto-lg: 1.5rem; /* 24px */
+  --texto-titulo: clamp(1.875rem, 3vw, 2.625rem);
+  --texto-display: clamp(3.25rem, 6vw, 5.25rem);
+
+  --altura-linea: 1.6;
+  --altura-linea-titulo: 1.1;
+  --interletra-titulo: -0.04em;
+  --interletra-etiqueta: 0.2em;
+
+  /* Espaciado */
+  --espacio-1: 0.25rem; /* 4px */
+  --espacio-2: 0.5rem; /* 8px */
+  --espacio-3: 0.75rem; /* 12px */
+  --espacio-4: 1rem; /* 16px */
+  --espacio-5: 1.5rem; /* 24px */
+  --espacio-6: 2rem; /* 32px */
+  --espacio-7: 3rem; /* 48px */
+  --espacio-8: 4rem; /* 64px */
+  --espacio-9: 5rem; /* 80px */
+
+  /* Radios */
+  --radio-sm: 6px;
+  --radio-md: 8px;
+  --radio-lg: 14px;
+  --radio-pildora: 999px;
+
+  /* Sombras */
+  --sombra-elevada: 0 12px 28px #0004;
+  --sombra-dialogo: 0 30px 100px #0008;
+
+  /* Anchos */
+  --ancho-maximo: 1440px;
+  --margen-pagina: 5%;
+
+  /* Movimiento */
+  --duracion-rapida: 180ms;
+  --duracion-media: 250ms;
+  --duracion-lenta: 450ms;
+  --curva-nexo: cubic-bezier(0.22, 1, 0.36, 1);
+}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
@@ -9,6 +10,7 @@ import {
     registrarUsuario,
     type Credenciales,
 } from "@/lib/autenticacion";
+import styles from "./page.module.css";
 
 export default function IngresarPage() {
     const router = useRouter();
@@ -77,144 +79,243 @@ export default function IngresarPage() {
     }
 
     return (
-        <main className="pagina pagina-ingresar">
-            <header className="encabezado-ingresar">
-                <p className="kicker">NEXO · Central de héroes</p>
-                <h1>
-                    {modo === "ingresar" ? "Ingresar" : "Crear cuenta"}
-                </h1>
-                <p className="descripcion-ingresar">
-                    {modo === "ingresar"
-                        ? "Accede a tu cuenta para administrar tus equipos y misiones."
-                        : "Regístrate para comenzar a formar tu escuadrón."}
-                </p>
-            </header>
+        <main className={styles.pagina}>
+            <div className={styles.fondoDecorativo} aria-hidden="true">
+                <span className={styles.orbeUno} />
+                <span className={styles.orbeDos} />
+                <span className={styles.rejilla} />
+            </div>
 
-            <section className="panel panel-ingresar">
-                <div className="titulo-panel-ingresar">
-                    <h2>
-                        {modo === "ingresar"
-                            ? "Bienvenido de nuevo"
-                            : "Registro de operador"}
-                    </h2>
-                    <p>
-                        {modo === "ingresar"
-                            ? "Introduce tus credenciales para continuar."
-                            : "Completa los datos para crear tu cuenta."}
-                    </p>
-                </div>
+            <div className={styles.contenedor}>
+                <section className={styles.panelVisual}>
+                    <Link href="/" className={styles.marca}>
+                        <span className={styles.marcaIcono}>N</span>
+                        <span className={styles.marcaTexto}>
+                            <strong>NEXO</strong>
+                            <small>OPERATIONS NETWORK</small>
+                        </span>
+                    </Link>
 
-                <form
-                    className="formulario-ingresar"
-                    onSubmit={manejarEnvio}
-                    noValidate
-                >
-                    <div className="campo-ingresar">
-                        <label htmlFor="usuario">Usuario</label>
-                        <input
-                            id="usuario"
-                            name="usuario"
-                            type="text"
-                            placeholder="Tu nombre de usuario"
-                            value={usuario}
-                            onChange={(evento) => {
-                                setUsuario(evento.target.value);
-                                setErrorUsuario("");
-                            }}
-                            autoComplete="username"
-                            aria-invalid={Boolean(errorUsuario)}
-                            aria-describedby={
-                                errorUsuario ? "error-usuario" : undefined
-                            }
-                        />
-                        {errorUsuario && (
-                            <p
-                                id="error-usuario"
-                                className="error-campo-ingresar"
-                                role="alert"
-                            >
-                                {errorUsuario}
-                            </p>
-                        )}
-                    </div>
-
-                    <div className="campo-ingresar">
-                        <label htmlFor="clave">Contraseña</label>
-                        <input
-                            id="clave"
-                            name="clave"
-                            type="password"
-                            placeholder="Tu contraseña"
-                            value={clave}
-                            onChange={(evento) => {
-                                setClave(evento.target.value);
-                                setErrorClave("");
-                            }}
-                            autoComplete={
-                                modo === "ingresar"
-                                    ? "current-password"
-                                    : "new-password"
-                            }
-                            aria-invalid={Boolean(errorClave)}
-                            aria-describedby={
-                                errorClave ? "error-clave" : undefined
-                            }
-                        />
-                        {errorClave && (
-                            <p
-                                id="error-clave"
-                                className="error-campo-ingresar"
-                                role="alert"
-                            >
-                                {errorClave}
-                            </p>
-                        )}
-                    </div>
-
-                    {errorGeneral && (
-                        <p className="error-general-ingresar" role="alert">
-                            {errorGeneral}
+                    <div className={styles.visualContenido}>
+                        <p className={styles.etiqueta}>
+                            <span className={styles.punto} />
+                            CENTRAL DE OPERACIONES
                         </p>
-                    )}
 
-                    <button
-                        className="boton-ingresar"
-                        type="submit"
-                        disabled={cargando}
-                    >
-                        {cargando
-                            ? modo === "ingresar"
-                                ? "Ingresando..."
-                                : "Registrando..."
-                            : modo === "ingresar"
-                                ? "Ingresar"
-                                : "Crear cuenta"}
-                    </button>
-                </form>
+                        <h1>
+                            El futuro
+                            <br />
+                            necesita
+                            <br />
+                            <span>héroes.</span>
+                        </h1>
 
-                <div className="alternativa-ingresar">
-                    <span>
-                        {modo === "ingresar"
-                            ? "¿Todavía no tienes cuenta?"
-                            : "¿Ya tienes una cuenta?"}
-                    </span>
+                        <p className={styles.textoVisual}>
+                            Cada decisión cuenta. Cada habilidad importa.
+                            La ciudad necesita un equipo dispuesto a marcar
+                            la diferencia.
+                        </p>
 
-                    <button
-                        className="boton-alternativo"
-                        type="button"
-                        onClick={cambiarModo}
-                        disabled={cargando}
-                    >
-                        {modo === "ingresar"
-                            ? "Regístrate"
-                            : "Inicia sesión"}
-                    </button>
-                </div>
-            </section>
+                        <div className={styles.mensajeVisual}>
+                            <span className={styles.comillas}>“</span>
+                            <p>
+                                No se trata de tener todos los poderes.
+                                Se trata de saber trabajar juntos.
+                            </p>
+                        </div>
+                    </div>
 
-            <Link className="enlace-volver-ingresar" href="/">
-                ← Volver a campaña
-            </Link>
+                    <div className={styles.pieVisual}>
+                        <span>CIUDAD NEXO / SECTOR 07</span>
+                        <span>EST. 2026</span>
+                    </div>
+                </section>
+
+                <section className={styles.panelFormulario}>
+                    <div className={styles.formularioContenido}>
+                        <div className={styles.encabezado}>
+                            <p className={styles.kicker}>
+                                NEXO / ACCESO DE OPERADOR
+                            </p>
+
+                            <h2>
+                                {modo === "ingresar"
+                                    ? "Qué bueno tenerte de vuelta."
+                                    : "Tu historia comienza aquí."}
+                            </h2>
+
+                            <p className={styles.descripcion}>
+                                {modo === "ingresar"
+                                    ? "Ingresa tus credenciales para acceder a tu centro de operaciones."
+                                    : "Crea tu cuenta y prepárate para formar tu propio escuadrón."}
+                            </p>
+                        </div>
+
+                        <div className={styles.indicadorModo}>
+                            <span
+                                className={
+                                    modo === "ingresar"
+                                        ? styles.modoActivo
+                                        : ""
+                                }
+                            >
+                                01. INGRESAR
+                            </span>
+                            <span className={styles.separadorModo}>/</span>
+                            <span
+                                className={
+                                    modo === "registro"
+                                        ? styles.modoActivo
+                                        : ""
+                                }
+                            >
+                                02. REGISTRARSE
+                            </span>
+                        </div>
+
+                        <form
+                            className={styles.formulario}
+                            onSubmit={manejarEnvio}
+                            noValidate
+                        >
+                            <div className={styles.campo}>
+                                <label htmlFor="usuario">
+                                    Nombre de usuario
+                                </label>
+
+                                <div className={styles.inputContenedor}>
+                                    <span aria-hidden="true">◎</span>
+                                    <input
+                                        id="usuario"
+                                        name="usuario"
+                                        type="text"
+                                        placeholder="Ej. operador07"
+                                        value={usuario}
+                                        onChange={(evento) => {
+                                            setUsuario(evento.target.value);
+                                            setErrorUsuario("");
+                                        }}
+                                        autoComplete="username"
+                                        aria-invalid={Boolean(errorUsuario)}
+                                        aria-describedby={
+                                            errorUsuario
+                                                ? "error-usuario"
+                                                : undefined
+                                        }
+                                    />
+                                </div>
+
+                                {errorUsuario && (
+                                    <p
+                                        id="error-usuario"
+                                        className={styles.errorCampo}
+                                        role="alert"
+                                    >
+                                        {errorUsuario}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className={styles.campo}>
+                                <label htmlFor="clave">
+                                    Contraseña
+                                </label>
+
+                                <div className={styles.inputContenedor}>
+                                    <span aria-hidden="true">◇</span>
+                                    <input
+                                        id="clave"
+                                        name="clave"
+                                        type="password"
+                                        placeholder="Ingresa tu contraseña"
+                                        value={clave}
+                                        onChange={(evento) => {
+                                            setClave(evento.target.value);
+                                            setErrorClave("");
+                                        }}
+                                        autoComplete={
+                                            modo === "ingresar"
+                                                ? "current-password"
+                                                : "new-password"
+                                        }
+                                        aria-invalid={Boolean(errorClave)}
+                                        aria-describedby={
+                                            errorClave
+                                                ? "error-clave"
+                                                : undefined
+                                        }
+                                    />
+                                </div>
+
+                                {errorClave && (
+                                    <p
+                                        id="error-clave"
+                                        className={styles.errorCampo}
+                                        role="alert"
+                                    >
+                                        {errorClave}
+                                    </p>
+                                )}
+                            </div>
+
+                            {errorGeneral && (
+                                <div
+                                    className={styles.errorGeneral}
+                                    role="alert"
+                                >
+                                    <span aria-hidden="true">!</span>
+                                    {errorGeneral}
+                                </div>
+                            )}
+
+                            <button
+                                className={styles.botonEnviar}
+                                type="submit"
+                                disabled={cargando}
+                            >
+                                <span>
+                                    {cargando
+                                        ? modo === "ingresar"
+                                            ? "Ingresando..."
+                                            : "Creando cuenta..."
+                                        : modo === "ingresar"
+                                            ? "Acceder a NEXO"
+                                            : "Crear mi cuenta"}
+                                </span>
+                                <span aria-hidden="true">↗</span>
+                            </button>
+                        </form>
+
+                        <div className={styles.alternativa}>
+                            <span>
+                                {modo === "ingresar"
+                                    ? "¿Todavía no tienes una cuenta?"
+                                    : "¿Ya tienes una cuenta?"}
+                            </span>
+
+                            <button
+                                type="button"
+                                onClick={cambiarModo}
+                                disabled={cargando}
+                            >
+                                {modo === "ingresar"
+                                    ? "Regístrate"
+                                    : "Inicia sesión"}
+                            </button>
+                        </div>
+
+                        <Link href="/" className={styles.volver}>
+                            <span aria-hidden="true">←</span>
+                            Volver a la campaña
+                        </Link>
+                    </div>
+
+                    <div className={styles.pieFormulario}>
+                        <span>CONEXIÓN SEGURA</span>
+                        <span>NEXO © 2026</span>
+                    </div>
+                </section>
+            </div>
         </main>
     );
 }

@@ -7,7 +7,9 @@ import { EquipoProveedor } from "../context/equipo";
 export function Proveedores({ children }: { children: ReactNode }) {
   return (
     <SesionProveedor>
-      <EquipoProveedor>{children}</EquipoProveedor>
+      <EquipoProveedor>
+        {children}
+      </EquipoProveedor>
     </SesionProveedor>
   );
 }

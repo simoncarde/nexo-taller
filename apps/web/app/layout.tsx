@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { DM_Sans, Space_Grotesk } from "next/font/google";
 
 import "./globals.css";
 import "./esqueleto.css";
 
-import "../../../packages/estilos/primitivos.css";
-import "../../../packages/estilos/escalas.css";
-import "../../../packages/estilos/semanticos.css";
-import "../../../packages/estilos/base.css";
-
 import { Cabecera } from "../components/Cabecera";
 import { Proveedores } from "../components/Proveedores";
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--fuente-dm-sans",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--fuente-space-grotesk",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "NEXO · Central de héroes",
@@ -23,7 +31,10 @@ export default function RootLayout({
   children: ReactNode;
 }) {
   return (
-    <html lang="es">
+    <html
+      lang="es"
+      className={`${dmSans.variable} ${spaceGrotesk.variable}`}
+    >
       <body>
         <Proveedores>
           <Cabecera />

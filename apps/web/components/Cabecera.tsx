@@ -52,7 +52,7 @@ export function Cabecera() {
           {sesion?.usuario.rol === "coordinador" && <Link href="/coordinacion" className={styles.enlace} aria-current={actual("/coordinacion")}>Coordinación</Link>}
           <Link href="https://frontend-ucaldas-yanethm.fly.dev/modulo-6/reto-nexo" className={`${styles.enlace} ${styles.enlaceReto}`} target="_blank" rel="noreferrer">El reto <span aria-hidden="true">↗</span></Link>
         </nav>
-        {sesion ? <div className={styles.sesion}><span className={styles.usuario}>{sesion.usuario.usuario}</span><button type="button" className="boton-primario" onClick={manejarSalida} disabled={cargando}>{cargando ? "Saliendo…" : "Salir"}</button></div> : <div className={styles.sesion}><Link href="/ingresar" className={`boton-primario ${styles.botonAcceso}`}>Ingresar</Link></div>}
+        {sesion ? <div className={styles.sesion}><span className={styles.usuario}>{sesion.usuario.usuario}</span><span className={styles.rol}>{sesion.usuario.rol === "coordinador" ? "Coordinador" : "Operador"}</span><button type="button" className="boton-primario" onClick={manejarSalida} disabled={cargando}>{cargando ? "Saliendo…" : "Salir"}</button></div> : <div className={styles.sesion}><Link href="/ingresar" className={`boton-primario ${styles.botonAcceso}`}>Ingresar</Link></div>}
       </div>
       {error && <p className={styles.error} role="alert">{error}</p>}
     </header>

@@ -8,6 +8,7 @@ import { useSesion } from "@/context/sesion";
 import {
     iniciarSesion,
     registrarUsuario,
+    obtenerUsuarioActual,
     type Credenciales,
 } from "@/lib/autenticacion";
 import styles from "./page.module.css";
@@ -58,7 +59,8 @@ export default function IngresarPage() {
                     ? await iniciarSesion(datos)
                     : await registrarUsuario(datos);
 
-            guardarSesion(nuevaSesion);
+            const usuarioActual = await obtenerUsuarioActual(nuevaSesion.token);
+            guardarSesion({ ...nuevaSesion, usuario: usuarioActual });
             router.push("/");
         } catch (error) {
             setErrorGeneral(

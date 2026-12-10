@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -6,10 +7,12 @@ import { useState } from "react";
 import { useSesion } from "../context/sesion";
 import { cerrarSesion } from "../lib/autenticacion";
 
+import styles from "./Cabecera.module.css";
+
 const enlaces = [
-    { href: "/", texto: "Campaña" },
-    { href: "/catalogo", texto: "Catálogo" },
-    { href: "/equipos", texto: "Mis equipos" },
+  { href: "/", texto: "Campaña" },
+  { href: "/catalogo", texto: "Catálogo" },
+  { href: "/equipos", texto: "Mis equipos" },
 ];
 
 export function Cabecera() {
@@ -34,9 +37,7 @@ export function Cabecera() {
             limpiarSesion();
             router.replace("/ingresar");
         } catch (error) {
-            const status = (
-                error as Error & { status?: number }
-            ).status;
+        const status = (error as Error & { status?: number }).status;
 
             if (status === 401) {
                 limpiarSesion();
@@ -46,8 +47,8 @@ export function Cabecera() {
 
             setError(
                 error instanceof Error
-                    ? error.message
-                    : "No fue posible cerrar la sesión."
+                ? error.message
+                : "No fue posible cerrar la sesión."
             );
         } finally {
             setCargando(false);
@@ -55,54 +56,60 @@ export function Cabecera() {
     }
 
     return (
-        <header className="cabecera-app">
-            <Link href="/" className="marca">
-                NEXO
+        <header className={styles.cabecera}>
+        <Link href="/" className={styles.marca}>
+            NEXO
+        </Link>
+
+        <nav className={styles.navegacion} aria-label="Principal">
+            {enlaces.map((enlace) => (
+            <Link
+                key={enlace.href}
+                href={enlace.href}
+                className={styles.enlace}
+                aria-current={actual(enlace.href)}
+            >
+                {enlace.texto}
             </Link>
+            ))}
 
-            <nav aria-label="Principal">
-                {enlaces.map((enlace) => (
-                    <Link
-                        key={enlace.href}
-                        href={enlace.href}
-                        aria-current={actual(enlace.href)}
-                    >
-                        {enlace.texto}
-                    </Link>
-                ))}
-
-                {sesion?.usuario.rol === "coordinador" && (
-                    <Link
-                        href="/coordinacion"
-                        aria-current={actual("/coordinacion")}
-                    >
-                        Coordinación
-                    </Link>
-                )}
-            </nav>
-
-            {sesion ? (
-                <div className="sesion-app">
-                    <span>{sesion.usuario.usuario}</span>
-
-                    <button
-                        type="button"
-                        className="boton-primario"
-                        onClick={manejarSalida}
-                        disabled={cargando}
-                    >
-                        {cargando ? "Saliendo..." : "Salir"}
-                    </button>
-
-                    {error && (
-                        <p role="alert">{error}</p>
-                    )}
-                </div>
-            ) : (
-                <Link href="/ingresar" className="boton-primario">
-                    Ingresar
-                </Link>
+            {sesion?.usuario.rol === "coordinador" && (
+            <Link
+                href="/coordinacion"
+                className={styles.enlace}
+                aria-current={actual("/coordinacion")}
+            >
+                Coordinación
+            </Link>
             )}
+        </nav>
+
+        {sesion ? (
+            <div className={styles.sesion}>
+            <span className={styles.usuario}>
+                {sesion.usuario.usuario}
+            </span>
+
+            <button
+                type="button"
+                className="boton-primario"
+                onClick={manejarSalida}
+                disabled={cargando}
+            >
+                {cargando ? "Saliendo..." : "Salir"}
+            </button>
+
+            {error && (
+                <p className={styles.error} role="alert">
+                {error}
+                </p>
+            )}
+            </div>
+        ) : (
+            <Link href="/ingresar" className="boton-primario">
+            Ingresar
+            </Link>
+        )}
         </header>
     );
 }

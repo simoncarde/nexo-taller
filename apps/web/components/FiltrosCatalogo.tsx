@@ -3,14 +3,18 @@
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { Pendiente } from "./Pendiente";
 
+import styles from "./FiltrosCatalogo.module.css";
+
 type Props = {
   heroes?: Heroe[];
 };
 
 export function FiltrosCatalogo({ heroes = [] }: Props) {
   return (
-    <section>
-      <p>Héroes recibidos del servidor: {heroes.length}</p>
+    <section className={styles.contenedor}>
+      <p className={styles.resumen}>
+        Héroes recibidos del servidor: {heroes.length}
+      </p>
 
       <Pendiente pasos={[4, 11]} titulo="Búsqueda y filtros">
         Usa filtrarHeroes (paso 4) sobre los héroes recibidos y

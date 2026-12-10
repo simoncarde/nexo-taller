@@ -1,0 +1,44 @@
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-4);
+    padding: var(--espacio-5);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-lg);
+    background: var(--color-superficie);
+    color: var(--color-texto);
+}
+
+.resumen {
+    margin: 0;
+    color: var(--color-acento);
+    font-size: var(--texto-xs);
+    letter-spacing: var(--interletra-etiqueta);
+    text-transform: uppercase;
+}
+
+.titulo {
+    margin: 0;
+    font-family: var(--fuente-titulo);
+    font-size: var(--texto-titulo);
+}
+
+.detalle {
+    margin: 0;
+    color: var(--color-texto-suave);
+}
+
+.mensaje {
+    margin: 0;
+    color: var(--color-texto-suave);
+}
+
+.resultado {
+    max-width: 100%;
+    overflow-x: auto;
+    padding: var(--espacio-3);
+    border-radius: var(--radio-md);
+    background: var(--color-fondo-profundo);
+    color: var(--color-texto);
+    font-size: var(--texto-xs);
+}

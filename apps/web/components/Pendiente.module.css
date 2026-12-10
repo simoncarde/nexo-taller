@@ -1,0 +1,19 @@
+.aviso {
+    padding: var(--espacio-4);
+    border: 1px solid var(--color-borde);
+    border-left: 3px solid var(--color-acento);
+    border-radius: var(--radio-md);
+    background: var(--color-superficie-elevada);
+    color: var(--color-texto);
+}
+
+.titulo {
+    font-family: var(--fuente-titulo);
+    font-size: var(--texto-base);
+}
+
+.contenido {
+    margin-bottom: 0;
+    color: var(--color-texto-suave);
+    font-size: var(--texto-sm);
+}

@@ -1,23 +1,26 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+/* Sistema de diseño compartido de NEXO */
+
+@import "../../../packages/estilos/primitivos.css";
+@import "../../../packages/estilos/escalas.css";
+@import "../../../packages/estilos/semanticos.css";
+@import "../../../packages/estilos/base.css";
 
 :root {
-  font-family: "DM Sans", system-ui, sans-serif;
-  color: #eef5ec;
-  background: #091617;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  font-smooth: always;
-  --fondo: #091617;
-  --panel: #142a2a;
-  --panel-claro: #1b3531;
-  --borde: #304b45;
-  --texto: #eef5ec;
-  --secundario: #a6b9b0;
-  --verde: #c9ee85;
-  --verde-oscuro: #8da96a;
-  --dorado: #d9c18b;
-}
+  /* Fuentes de Next.js */
+  --nexo-fuente-texto: var(--fuente-dm-sans), system-ui, sans-serif;
+  --nexo-fuente-titulo: var(--fuente-space-grotesk), system-ui, sans-serif;
 
+  /* Compatibilidad con los nombres usados por los componentes */
+  --fondo: var(--color-fondo);
+  --panel: var(--color-superficie);
+  --panel-claro: var(--color-superficie-elevada);
+  --borde: var(--color-borde);
+  --texto: var(--color-texto);
+  --secundario: var(--color-texto-suave);
+  --verde: var(--color-acento);
+  --verde-oscuro: var(--color-acento-hover);
+  --dorado: var(--color-acento-formacion);
+}
 * {
   box-sizing: border-box;
 }
@@ -32,8 +35,9 @@ body {
   min-width: 320px;
   background: var(--fondo);
   color: var(--texto);
-  font-size: 15px;
-  line-height: 1.6;
+  font-family: var(--nexo-fuente-texto);
+  font-size: var(--texto-base);
+  line-height: var(--altura-linea);
 }
 
 button,
@@ -79,7 +83,7 @@ button {
 }
 
 .marca-nombre {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: 30px;
   font-weight: 700;
   letter-spacing: -2px;
@@ -167,7 +171,7 @@ button {
 
 .encabezado-seccion h2 {
   margin: 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: clamp(30px, 4vw, 43px);
   font-weight: 500;
   letter-spacing: -1.5px;
@@ -249,7 +253,7 @@ button {
 
 .portada h1 {
   margin: 20px 0 28px;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: clamp(58px, 7vw, 94px);
   font-weight: 500;
   line-height: 0.99;
@@ -405,7 +409,7 @@ button {
 
 .contenido-mision h3 {
   margin: 0 0 12px;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: 23px;
   font-weight: 500;
   line-height: 1.25;
@@ -434,7 +438,7 @@ button {
 }
 
 .datos-mision strong {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: 25px;
   font-weight: 500;
 }
@@ -503,7 +507,7 @@ button {
 
 .controles-catalogo h3 {
   margin: 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: 22px;
   font-weight: 500;
 }
@@ -670,7 +674,7 @@ button {
 
 .ficha h3 {
   margin: 12px 0 7px;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: 22px;
   font-weight: 600;
   line-height: 1.2;
@@ -769,7 +773,7 @@ button {
 
 .contador-grande {
   color: var(--verde);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: 34px;
 }
 
@@ -800,7 +804,7 @@ button {
 }
 
 .estadisticas-equipo strong {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: 32px;
   font-weight: 500;
 }
@@ -818,7 +822,7 @@ button {
 
 .titulo-integrantes h3 {
   margin: 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: 18px;
 }
 
@@ -920,7 +924,7 @@ button {
 
 .pie-pagina strong {
   color: var(--texto);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--nexo-fuente-titulo);
   font-size: 20px;
   font-weight: 500;
   letter-spacing: 0;
@@ -932,8 +936,8 @@ button {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 4px;
+  outline: 2px solid var(--color-foco);
+  outline-offset: var(--espacio-1);
 }
 
 /* TABLET */
@@ -1135,7 +1139,7 @@ input:focus-visible {
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
+    transition: none !important;
+    animation: none !important;
   }
 }

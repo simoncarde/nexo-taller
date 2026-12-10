@@ -5,6 +5,7 @@ import "./esqueleto.css";
 import { Cabecera } from "../components/Cabecera";
 import { Proveedores } from "../components/Proveedores";
 import "../../../packages/estilos/primitivos.css";
+import "../../../packages/estilos/semanticos.css";
 
 // Paso 35: agrega aquí DM Sans y Space Grotesk con next/font y pon sus variables
 // en la etiqueta <html>. El taller muestra el código en «Cómo conectarlo con la aplicación».

@@ -1,10 +1,11 @@
-
 "use client";
 
 import { useState } from "react";
 import { useEquipo } from "../context/equipo";
 import { useSesion } from "../context/sesion";
 import { crearEquipo } from "../lib/servicios";
+
+import styles from "./PanelEquipo.module.css";
 
 type ErrorHTTP = Error & {
   status?: number;
@@ -42,6 +43,7 @@ export function PanelEquipo({ misionId }: { misionId: number }) {
       setMensaje("Equipo creado correctamente.");
     } catch (error) {
       const fallo = error as ErrorHTTP;
+
       setMensaje(
         fallo.status
           ? `Error ${fallo.status}: ${fallo.message}`
@@ -53,27 +55,36 @@ export function PanelEquipo({ misionId }: { misionId: number }) {
   }
 
   return (
-    <aside className="panel-equipo" aria-label="Tu equipo">
-      <p className="kicker">
+    <aside className={styles.panel} aria-label="Tu equipo">
+      <p className={styles.resumen}>
         Misión {misionId} · {ids.length} de 4 héroes
       </p>
 
-      <h2>Tu escuadrón</h2>
+      <h2 className={styles.titulo}>Tu escuadrón</h2>
 
-      <p>Integrantes: {ids.join(", ") || "Ninguno"}</p>
+      <p className={styles.detalle}>
+        Integrantes: {ids.join(", ") || "Ninguno"}
+      </p>
 
       <button
         type="button"
+        className="boton-primario"
         onClick={guardarEquipo}
         disabled={cargando || ids.length < 2 || ids.length > 4}
       >
         {cargando ? "Guardando..." : "Guardar equipo"}
       </button>
 
-      {mensaje && <p role="status">{mensaje}</p>}
+      {mensaje && (
+        <p className={styles.mensaje} role="status">
+          {mensaje}
+        </p>
+      )}
 
       {equipoGuardado !== null && (
-        <pre>{JSON.stringify(equipoGuardado, null, 2)}</pre>
+        <pre className={styles.resultado}>
+          {JSON.stringify(equipoGuardado, null, 2)}
+        </pre>
       )}
     </aside>
   );

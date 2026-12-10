@@ -1,26 +1,108 @@
 "use client";
 
+import { useMemo, useState, type CSSProperties } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
-import { Pendiente } from "./Pendiente";
-
+import { EnlaceHeroe } from "./EnlaceHeroe";
 import styles from "./FiltrosCatalogo.module.css";
 
-type Props = {
-  heroes?: Heroe[];
-};
+type Orden = "nombre" | "coste" | "potencia";
 
-export function FiltrosCatalogo({ heroes = [] }: Props) {
+export function FiltrosCatalogo({ heroes = [] }: { heroes?: Heroe[] }) {
+  const [busqueda, setBusqueda] = useState("");
+  const [rolActivo, setRolActivo] = useState("Todos");
+  const [orden, setOrden] = useState<Orden>("nombre");
+
+  const roles = useMemo(
+    () => [...new Set(heroes.map((heroe) => heroe.rol))],
+    [heroes],
+  );
+
+  const filtrados = useMemo(() => {
+    const consulta = busqueda.trim().toLocaleLowerCase("es");
+    const resultado = heroes.filter((heroe) => {
+      const coincide = !consulta ||
+        `${heroe.nombre} ${heroe.rol}`.toLocaleLowerCase("es").includes(consulta);
+      return coincide && (rolActivo === "Todos" || heroe.rol === rolActivo);
+    });
+
+    return resultado.sort((a, b) => {
+      if (orden === "coste") return a.coste - b.coste || a.nombre.localeCompare(b.nombre, "es");
+      if (orden === "potencia") {
+        return (b.fuerza + b.inteligencia + b.velocidad) -
+          (a.fuerza + a.inteligencia + a.velocidad);
+      }
+      return a.nombre.localeCompare(b.nombre, "es");
+    });
+  }, [heroes, busqueda, rolActivo, orden]);
+
   return (
-    <section className={styles.contenedor}>
-      <p className={styles.resumen}>
-        Héroes recibidos del servidor: {heroes.length}
+    <section className={styles.seccion} aria-labelledby="titulo-filtros-catalogo">
+      <header className={styles.tituloSeccion}>
+        <h2 id="titulo-filtros-catalogo">Arsenal de héroes</h2>
+        <p className={styles.total}>{filtrados.length} / {heroes.length} agentes</p>
+      </header>
+
+      <div className={styles.controles}>
+        <div className={styles.buscar}>
+          <label htmlFor="buscar-heroe">Buscar agente</label>
+          <input id="buscar-heroe" type="search" placeholder="Buscar por nombre o rol…" value={busqueda} onChange={(evento) => setBusqueda(evento.target.value)} />
+        </div>
+        <div className={styles.ordenar}>
+          <label htmlFor="ordenar-catalogo">Ordenar por</label>
+          <select id="ordenar-catalogo" value={orden} onChange={(evento) => setOrden(evento.target.value as Orden)}>
+            <option value="nombre">Nombre A–Z</option>
+            <option value="coste">Menor coste</option>
+            <option value="potencia">Mayor potencia</option>
+          </select>
+        </div>
+      </div>
+
+      <div className={styles.filtros}>
+        <div className={styles.roles} role="group" aria-label="Filtrar por rol">
+          {["Todos", ...roles].map((rol) => (
+            <button key={rol} type="button" className={rolActivo === rol ? styles.rolActivo : ""} aria-pressed={rolActivo === rol} onClick={() => setRolActivo(rol)}>{rol}</button>
+          ))}
+        </div>
+        <p className={styles.ayudaPresupuesto}>Consulta el expediente de cada agente para conocer sus capacidades.</p>
+      </div>
+
+      <p className={styles.resultados} role="status" aria-live="polite">
+        {filtrados.length} {filtrados.length === 1 ? "héroe encontrado" : "héroes encontrados"}
       </p>
 
-      <Pendiente pasos={[4, 11]} titulo="Búsqueda y filtros">
-        Usa filtrarHeroes (paso 4) sobre los héroes recibidos y
-        serializarFiltros (paso 11) para escribir nombre y rol en la URL.
-        Al abrir un enlace compartido, lee los filtros con useSearchParams.
-      </Pendiente>
+      {filtrados.length === 0 ? (
+        <p className={styles.vacio} role="status">Sin héroes que coincidan con estos filtros.</p>
+      ) : (
+        <ul className={styles.tarjetas}>
+          {filtrados.map((heroe) => {
+            const arte = heroe.arte;
+            const estiloRetrato: CSSProperties = arte ? {
+              backgroundImage: `url("${arte.retrato}")`,
+              backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
+              backgroundPosition: `${arte.columnas > 1 ? (arte.columna / (arte.columnas - 1)) * 100 : 0}% ${arte.filas > 1 ? (arte.fila / (arte.filas - 1)) * 100 : 0}%`,
+            } : {};
+            return (
+              <li className={styles.tarjeta} key={heroe.id}>
+                <div className={styles.abrirExpediente} style={estiloRetrato} role="img" aria-label={`Retrato de ${heroe.nombre}`}>
+                  <span className={styles.rolEtiqueta}>{heroe.rol}</span>
+                  <span className={styles.verExpediente}>Agente N.º {String(heroe.id).padStart(2, "0")}</span>
+                </div>
+                <div className={styles.datos}>
+                  <div className={styles.identidad}>
+                    <div><p>{heroe.rol}</p><h3><EnlaceHeroe heroe={{ id: heroe.id, nombre: heroe.nombre }} /></h3></div>
+                    <p className={styles.coste}>{heroe.coste}<small>créditos</small></p>
+                  </div>
+                  <dl className={styles.estadisticas}>
+                    {([["Fuerza", heroe.fuerza], ["Intelecto", heroe.inteligencia], ["Velocidad", heroe.velocidad]] as const).map(([nombre, valor]) => (
+                      <div key={nombre}><dt>{nombre}<strong>{valor}</strong></dt><dd><span style={{ width: `${Math.min(100, Math.max(0, valor))}%` }} /></dd></div>
+                    ))}
+                  </dl>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 }
